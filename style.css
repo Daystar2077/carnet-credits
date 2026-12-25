@@ -78,6 +78,7 @@ svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentCo
 .ou { margin-block: 1.25rem; color: var(--doux); text-align: center; }
 .bas-connexion { display: grid; gap: 0.25rem; margin-top: 1rem; }
 .lien, .lien:hover { background: none; text-decoration: underline; text-underline-offset: 0.2em; }
+a.lien { color: var(--foret); font-size: 0.875rem; justify-self: center; }
 button:disabled { opacity: 0.55; cursor: default; }
 #etat-envoi { margin: -0.5rem 0 1rem 0.25rem; color: var(--doux); font-size: 0.875rem; }
 #etat-envoi:empty { display: none; }
@@ -299,3 +300,12 @@ dialog form { display: grid; gap: 1.125rem; }
   #releve tr { break-inside: avoid; }
   #releve .somme-finale { margin-top: 1.25rem; font-family: inherit; font-size: 15pt; font-weight: 700; text-align: right; }
 }
+
+/* La page de confidentialité */
+.texte { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+.texte h1 { margin: 1rem 0 0.5rem; }
+.texte h2 { margin: 2rem 0 0.5rem; }
+.texte p + p, .texte ul, .texte ul + p { margin: 0.75rem 0 0; }
+.texte ul { padding-left: 1.25rem; }
+.texte li + li { margin-top: 0.5rem; }
+.texte a { color: var(--vert); }
