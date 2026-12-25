@@ -1,0 +1,8 @@
+node_modules/
+*.log
+# Sauvegardes : elles contiennent les noms et numéros de vrais clients
+carnet-credits-*.json
+carnet-credits-*.csv
+# Clés privées Firebase : ne jamais les publier
+*service-account*.json
+*firebase-adminsdk*.json

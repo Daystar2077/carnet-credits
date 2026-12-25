@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// Chaque commerçant n'a accès qu'à son propre carnet.
+// Tout ce qui n'est pas permis ici est refusé.
+service cloud.firestore {
+  match /databases/{base}/documents {
+
+    function estProprietaire(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function carnetValide(d) {
+      return d.keys().hasOnly(['version', 'configure', 'reglages'])
+        && d.version == 2
+        && d.configure is bool
+        && d.reglages.keys().hasOnly(['boutique', 'pays', 'devise'])
+        && d.reglages.boutique is string && d.reglages.boutique.size() <= 60
+        && d.reglages.pays is string && d.reglages.pays.size() <= 2
+        && d.reglages.devise is string && d.reglages.devise.size() == 3;
+    }
+
+    function clientValide(d) {
+      return d.keys().hasOnly(['nom', 'telephone', 'plafond', 'dernierRappel', 'operations'])
+        && d.nom is string && d.nom.size() > 0 && d.nom.size() <= 80
+        && d.telephone is string && d.telephone.size() <= 30
+        && (d.plafond == null || (d.plafond is int && d.plafond > 0))
+        && (d.dernierRappel == null || (d.dernierRappel is string && d.dernierRappel.size() == 10))
+        && d.operations is map;
+    }
+
+    match /carnets/{uid} {
+      allow read, delete: if estProprietaire(uid);
+      allow create, update: if estProprietaire(uid) && carnetValide(request.resource.data);
+
+      match /clients/{id} {
+        allow read, delete: if estProprietaire(uid);
+        allow create, update: if estProprietaire(uid) && id.size() <= 64
+          && clientValide(request.resource.data);
+      }
+    }
+  }
+}

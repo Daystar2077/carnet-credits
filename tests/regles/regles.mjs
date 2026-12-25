@@ -1,0 +1,12 @@
+import test from "node:test";import fs from "node:fs";
+import {initializeTestEnvironment as init,assertFails as non,assertSucceeds as oui} from "@firebase/rules-unit-testing";
+import {doc,setDoc,getDoc,getDocs,collection,updateDoc,deleteDoc,collectionGroup} from "firebase/firestore";
+const env=await init({projectId:"demo-regles",firestore:{rules:fs.readFileSync(new URL("../../firestore.rules", import.meta.url),"utf8"),host:"127.0.0.1",port:8080}});
+const a=env.authenticatedContext("awa").firestore(),b=env.authenticatedContext("bob").firestore(),x=env.unauthenticatedContext().firestore();
+const carnet={version:2,configure:true,reglages:{boutique:"",pays:"CI",devise:"XOF"}},client={nom:"C",telephone:"",plafond:null,dernierRappel:null,operations:{}};
+test.after(()=>env.cleanup());
+await env.clearFirestore();
+await oui(setDoc(doc(a,"carnets/awa"),carnet));await oui(setDoc(doc(a,"carnets/awa/clients/c"),client));
+test("la propriétaire lit et modifie",async()=>{await oui(getDoc(doc(a,"carnets/awa")));await oui(getDocs(collection(a,"carnets/awa/clients")));await oui(updateDoc(doc(a,"carnets/awa/clients/c"),{nom:"D"}))});
+for(const [n,d] of [["un autre compte",b],["une personne non connectée",x]])test(n+" ne peut rien faire",async()=>{await non(getDoc(doc(d,"carnets/awa")));await non(getDocs(collection(d,"carnets/awa/clients")));await non(getDoc(doc(d,"carnets/awa/clients/c")));await non(getDocs(collection(d,"carnets")));await non(getDocs(collectionGroup(d,"clients")));await non(setDoc(doc(d,"carnets/awa"),carnet));await non(setDoc(doc(d,"carnets/awa/clients/z"),client));await non(updateDoc(doc(d,"carnets/awa/clients/c"),{nom:"X"}));await non(deleteDoc(doc(d,"carnets/awa/clients/c")));await non(deleteDoc(doc(d,"carnets/awa")))});
+test("données incorrectes et autres emplacements refusés",async()=>{await non(setDoc(doc(a,"carnets/awa"),{...carnet,admin:true}));await non(setDoc(doc(a,"carnets/awa/clients/c"),{...client,nom:""}));await non(setDoc(doc(a,"carnets/awa/clients/c"),{...client,plafond:-1}));await non(updateDoc(doc(a,"carnets/awa/clients/c"),{autre:1}));await non(setDoc(doc(a,"autre/x"),{a:1}));await non(setDoc(doc(a,"carnets/awa/divers/x"),{a:1}))});

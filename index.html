@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Carnet de crédits</title>
+  <meta name="description" content="Notez qui vous doit combien, et retrouvez votre carnet sur tous vos appareils.">
+  <meta name="theme-color" content="#e4f6e8">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icones/icone-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <noscript>Cet outil a besoin de JavaScript pour fonctionner.</noscript>
+
+  <!-- Les icônes, réutilisées avec <use href="#i-..."> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
+      <symbol id="i-retour" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-moins" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
+      <symbol id="i-feuille" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9.5 11h6M9.5 15h6"/></symbol>
+      <symbol id="i-crayon" viewBox="0 0 24 24"><path d="m5 19 1-4L16.5 4.5l3 3L9 18z"/></symbol>
+      <symbol id="i-clients" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2.2.8 3.5 2.8 3.5 5.5"/></symbol>
+      <symbol id="i-suivi" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-10"/></symbol>
+      <symbol id="i-credit" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+      <symbol id="i-paiement" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="application" data-ecran="attente">
+    <!-- Le menu : en bas sur téléphone, à gauche sur ordinateur -->
+    <nav id="menu" aria-label="Menu">
+      <a href="#" data-pour="accueil client"><svg><use href="#i-clients"/></svg>Clients</a>
+      <a href="#suivi" data-pour="suivi"><svg><use href="#i-suivi"/></svg>Suivi</a>
+      <a href="#reglages" data-pour="reglages"><svg><use href="#i-reglages"/></svg>Réglages</a>
+    </nav>
+
+    <!-- Pendant que le carnet arrive -->
+    <main id="ecran-attente" class="volet">
+      <p class="vide" id="texte-attente">Ouverture du carnet...</p>
+    </main>
+
+    <!-- Créer un compte ou se connecter -->
+    <main id="ecran-connexion" class="volet">
+      <header class="entete">
+        <img src="icones/icone.svg" alt="" width="56" height="56">
+        <h1>Votre carnet de crédits</h1>
+        <p>Notez qui vous doit combien. Votre carnet se sauvegarde tout seul et vous suit sur tous vos appareils.</p>
+      </header>
+      <button type="button" id="connexion-google"><svg class="logo-google" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.200H12v4.300h5.900a5 5 0 0 1-2.200 3.300v2.800h3.600c2.100-1.900 3.300-4.800 3.300-8.200z"/><path fill="#34A853" d="M12 23c3 0 5.500-1 7.300-2.600l-3.600-2.800a6.600 6.600 0 0 1-9.900-3.500H2.200v2.800A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.800 14.100a6.600 6.600 0 0 1 0-4.200V7.100H2.200a11 11 0 0 0 0 9.800z"/><path fill="#EA4335" d="M12 5.400c1.600 0 3.100.6 4.200 1.600l3.200-3.100A11 11 0 0 0 2.200 7.100l3.600 2.800A6.600 6.600 0 0 1 12 5.400z"/></svg>Continuer avec Google</button>
+      <p class="ou">ou avec votre e-mail</p>
+      <form id="form-connexion">
+        <label>E-mail <input name="email" type="email" required autocomplete="email"></label>
+        <label>Mot de passe
+          <input name="motdepasse" type="password" required minlength="8">
+          <small id="aide-motdepasse">8 caractères au minimum.</small>
+        </label>
+        <p class="erreur" role="alert"></p>
+        <button class="principal" id="valider-connexion"></button>
+        <button type="button" class="lien" id="mot-de-passe-oublie">Mot de passe oublié ?</button>
+      </form>
+      <div class="bas-connexion">
+        <button type="button" class="lien" id="changer-mode"></button>
+        <button type="button" class="lien" id="voir-exemple">Voir un carnet d'exemple</button>
+      </div>
+    </main>
+
+    <!-- À gauche sur ordinateur, seul à l'écran sur téléphone : la liste des clients -->
+    <section id="ecran-accueil" class="volet" aria-label="Clients">
+      <header class="total">
+        <h1 id="nom-boutique"></h1>
+        <p>On vous doit</p>
+        <p class="grand-montant" id="total-du"></p>
+        <div class="jauge" id="jauge-retard" aria-hidden="true"><span></span></div>
+        <p id="resume-retard"></p>
+      </header>
+      <p id="etat-envoi" role="status"></p>
+      <div id="bandeau-exemple" class="alerte" hidden>
+        <p>Ces clients sont inventés, et rien n'est enregistré.</p>
+        <button type="button" id="quitter-exemple">Créer mon compte</button>
+      </div>
+      <div class="outils">
+        <div class="cote-a-cote">
+          <input type="search" id="recherche" placeholder="Chercher un client" aria-label="Chercher un client" autocomplete="off">
+          <button type="button" class="principal" id="ajouter-client"><svg><use href="#i-plus"/></svg>Client</button>
+        </div>
+        <div class="cote-a-cote">
+          <div id="filtres" class="filtres" role="group" aria-label="Clients à afficher">
+            <button type="button" data-filtre="tous">Tous</button>
+            <button type="button" data-filtre="doivent">Doivent</button>
+            <button type="button" data-filtre="retard">En retard</button>
+          </div>
+          <select id="tri" aria-label="Trier les clients">
+            <option value="nom">Par nom</option>
+            <option value="montant">Par montant</option>
+            <option value="anciennete">Par ancienneté</option>
+          </select>
+        </div>
+      </div>
+      <ul id="liste-clients" class="liste"></ul>
+      <p id="liste-vide" class="vide" hidden></p>
+    </section>
+
+    <!-- La page d'un client -->
+    <main id="ecran-client" class="volet">
+      <header class="entete">
+        <a class="retour" href="#"><svg><use href="#i-retour"/></svg>Retour</a>
+        <div class="entete-titre">
+          <div>
+            <h1 id="client-nom"></h1>
+            <p id="client-telephone"></p>
+          </div>
+          <button type="button" id="modifier-client"><svg><use href="#i-crayon"/></svg>Modifier</button>
+        </div>
+        <div class="situation">
+          <p id="client-etiquette"></p>
+          <p class="grand-montant" id="client-solde"></p>
+          <p id="client-retard" class="tampon" hidden></p>
+          <div class="jauge" id="jauge-plafond" aria-hidden="true"><span></span></div>
+          <p id="client-details"></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="principal" id="noter-credit"><svg><use href="#i-plus"/></svg>Noter un crédit</button>
+          <button type="button" class="paiement" id="noter-paiement"><svg><use href="#i-moins"/></svg>Noter un paiement</button>
+          <button type="button" id="preparer-rappel"><svg><use href="#i-message"/></svg>Rappel WhatsApp</button>
+          <button type="button" id="imprimer-releve"><svg><use href="#i-feuille"/></svg>Relevé PDF</button>
+        </div>
+      </header>
+      <ul id="historique" class="liste"></ul>
+      <p id="historique-vide" class="vide" hidden>Rien de noté pour l'instant. Commencez par un crédit.</p>
+    </main>
+
+    <!-- Le suivi : qui relancer, et les chiffres du mois. Sur ordinateur, aussi l'écran de départ -->
+    <main id="ecran-repos" class="volet">
+      <header class="entete">
+        <h1>Suivi</h1>
+      </header>
+      <section class="mois" aria-label="Ce mois-ci">
+        <h2 id="titre-mois"></h2>
+        <dl>
+          <div><dt>Paiements reçus</dt><dd id="encaisse-mois"></dd><dd class="jauge" id="jauge-encaisse" aria-hidden="true"><span></span></dd></div>
+          <div><dt>Crédits accordés</dt><dd id="credits-mois"></dd><dd class="jauge" id="jauge-credits" aria-hidden="true"><span></span></dd></div>
+        </dl>
+      </section>
+      <section class="relances">
+        <h2>À relancer d'abord</h2>
+        <p id="repos-texte"></p>
+        <ul id="liste-relances" class="liste"></ul>
+      </section>
+    </main>
+
+    <!-- Les réglages, et l'accueil au premier lancement -->
+    <main id="ecran-reglages" class="volet">
+      <header class="entete">
+        <h1 id="reglages-titre"></h1>
+        <p id="reglages-intro">Trois réglages, et votre carnet est ouvert. Vous pourrez les changer plus tard.</p>
+      </header>
+      <form id="form-reglages" class="feuille">
+        <label>Nom de votre commerce (facultatif)
+          <input name="boutique" maxlength="60" autocomplete="organization">
+          <small>Il apparaît sur les rappels et les relevés.</small>
+        </label>
+        <label>Pays
+          <select name="pays"></select>
+          <small>Il sert à compléter les numéros WhatsApp.</small>
+        </label>
+        <label>Devise
+          <select name="devise"></select>
+        </label>
+        <p class="erreur" role="alert"></p>
+        <div class="actions"><button class="principal" id="enregistrer-reglages"></button></div>
+      </form>
+      <section class="feuille" id="section-compte">
+        <h2>Compte</h2>
+        <p id="compte-email"></p>
+        <div class="actions">
+          <button type="button" id="renvoyer-verification">Renvoyer l'e-mail de vérification</button>
+          <button type="button" id="deconnexion">Se déconnecter</button>
+        </div>
+      </section>
+      <section class="feuille" id="section-copies">
+        <h2>Copies du carnet</h2>
+        <p>Le carnet se sauvegarde en ligne tout seul. Vous pouvez aussi en garder une copie, ou un tableau pour Excel. Ces fichiers contiennent les noms et numéros de vos clients.</p>
+        <div class="actions">
+          <button type="button" id="telecharger-copie">Télécharger une copie</button>
+          <button type="button" id="exporter">Télécharger le tableau Excel</button>
+          <label class="bouton">Remplacer par une copie
+            <input type="file" id="fichier-restauration" accept=".json,application/json">
+          </label>
+        </div>
+      </section>
+      <section class="feuille" id="section-effacer">
+        <h2>Tout supprimer</h2>
+        <p>Effacer le carnet supprime les clients et les montants, mais garde votre compte. Supprimer le compte efface tout, sur tous vos appareils.</p>
+        <div class="actions">
+          <button type="button" class="danger" id="tout-effacer">Effacer le carnet</button>
+          <button type="button" class="danger" id="supprimer-compte">Supprimer mon compte</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Le relevé : invisible à l'écran, seul visible à l'impression -->
+  <section id="releve" aria-hidden="true"></section>
+
+  <!-- Fenêtres -->
+  <dialog id="fenetre-client" aria-labelledby="titre-client">
+    <form>
+      <h2 id="titre-client"></h2>
+      <label>Nom <input name="nom" required maxlength="80" autocomplete="off"></label>
+      <label>Téléphone (facultatif) <input name="telephone" type="tel" maxlength="30" autocomplete="off"></label>
+      <label>Plafond de crédit (facultatif)
+        <input name="plafond" inputmode="decimal" autocomplete="off">
+        <small>L'outil vous prévient si un crédit le dépasse.</small>
+      </label>
+      <p class="erreur" role="alert"></p>
+      <div class="boutons">
+        <button type="button" class="danger" data-role="supprimer">Supprimer</button>
+        <button type="button" data-role="fermer">Annuler</button>
+        <button class="principal">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="fenetre-operation" aria-labelledby="titre-operation">
+    <form>
+      <h2 id="titre-operation"></h2>
+      <label><span id="libelle-montant"></span>
+        <input name="montant" required inputmode="decimal" autocomplete="off">
+        <small id="apercu-montant" aria-live="polite"></small>
+        <small id="apercu-plafond" class="avertissement" aria-live="polite"></small>
+      </label>
+      <label>Date <input name="date" type="date" required></label>
+      <fieldset id="bloc-echeance">
+        <legend>À payer avant le (facultatif)</legend>
+        <input name="echeance" type="date" aria-label="À payer avant le">
+        <div class="raccourcis">
+          <button type="button" data-delai="7">1 semaine</button>
+          <button type="button" data-delai="15">15 jours</button>
+          <button type="button" data-delai="30">30 jours</button>
+          <button type="button" data-delai="">Sans date</button>
+        </div>
+      </fieldset>
+      <label>Description (facultatif) <input name="description" maxlength="120" autocomplete="off"></label>
+      <p class="erreur" role="alert"></p>
+      <div class="boutons">
+        <button type="button" class="danger" data-role="supprimer">Supprimer</button>
+        <button type="button" data-role="fermer">Annuler</button>
+        <button class="principal">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="fenetre-rappel" aria-labelledby="titre-rappel">
+    <form>
+      <h2 id="titre-rappel">Rappel WhatsApp</h2>
+      <p id="rappel-numero"></p>
+      <label>Message <textarea name="message" rows="7"></textarea></label>
+      <p><small>WhatsApp s'ouvrira avec ce message. Rien ne part tant que vous n'appuyez pas sur Envoyer dans WhatsApp.</small></p>
+      <div class="boutons">
+        <button type="button" data-role="fermer">Annuler</button>
+        <a class="bouton principal" id="ouvrir-whatsapp" target="_blank" rel="noopener">Ouvrir WhatsApp</a>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="fenetre-question" aria-labelledby="question-titre">
+    <h2 id="question-titre"></h2>
+    <p id="question-texte"></p>
+    <label id="question-motdepasse" hidden>Votre mot de passe <input type="password" autocomplete="current-password"></label>
+    <div class="boutons">
+      <button type="button" id="question-non">Annuler</button>
+      <button type="button" id="question-oui"></button>
+    </div>
+  </dialog>
+
+  <p id="annonce" role="status"></p>
+
+  <script src="calculs.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

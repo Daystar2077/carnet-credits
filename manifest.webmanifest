@@ -1,0 +1,16 @@
+{
+  "name": "Carnet de crédits",
+  "short_name": "Carnet",
+  "description": "Notez qui vous doit combien, et retrouvez votre carnet sur tous vos appareils.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e4f6e8",
+  "icons": [
+    { "src": "icones/icone.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
