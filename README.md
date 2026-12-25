@@ -4,6 +4,8 @@
 
 Un carnet pour les petits commerces : noter qui doit combien, enregistrer les paiements et préparer un rappel WhatsApp. En français, sur téléphone et ordinateur.
 
+**[Ouvrir l'outil](https://daystar2077.github.io/carnet-credits/)**
+
 > **Version d'essai.** L'outil est en cours de test. N'y mettez pas encore les données de vrais clients.
 
 ## Ce que fait l'outil
@@ -19,6 +21,8 @@ Un carnet pour les petits commerces : noter qui doit combien, enregistrer les pa
 ## Où vont les données
 
 Il faut un compte (Google ou e-mail). Chaque carnet est rangé dans une base Firebase. Les règles du fichier [`firestore.rules`](firestore.rules) réservent chaque carnet à son propriétaire. La personne qui administre le projet Firebase peut techniquement voir les données. On peut supprimer son compte et ses données depuis les réglages.
+
+Le détail est dans la [page de confidentialité](https://daystar2077.github.io/carnet-credits/confidentialite.html).
 
 ## Lancer l'outil sur son ordinateur
 
