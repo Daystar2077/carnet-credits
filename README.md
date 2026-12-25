@@ -1,3 +1,5 @@
+<img src="icones/icone-192.png" alt="" width="96">
+
 # Carnet de crédits
 
 Un carnet pour les petits commerces : noter qui doit combien, enregistrer les paiements et préparer un rappel WhatsApp. En français, sur téléphone et ordinateur.

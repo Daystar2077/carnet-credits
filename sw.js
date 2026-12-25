@@ -3,12 +3,12 @@
  * IMPORTANT : changer VERSION à chaque publication, sinon les personnes
  * qui utilisent déjà l'outil gardent l'ancienne version.
  */
-const VERSION = "2.0.0";
+const VERSION = "2.0.1";
 const PREFIXE = "carnet-credits-";
 const CACHE = PREFIXE + VERSION;
 const FICHIERS = [
   "./", "index.html", "style.css", "calculs.js", "app.js", "base.js", "config.js", "firebase/firebase.js", "manifest.webmanifest",
-  "polices/figtree.woff2", "icones/icone.svg", "icones/icone-192.png", "icones/icone-512.png",
+  "polices/figtree.woff2", "icones/icone.svg", "icones/icone-192.png", "icones/icone-180.png", "icones/icone-512.png",
 ];
 
 self.addEventListener("install", (e) => {
